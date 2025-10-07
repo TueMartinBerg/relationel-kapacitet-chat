@@ -169,7 +169,7 @@ gennem mål og processer.`,
     ],
   },
 
-  myndiggorende praksis: {
+  myndiggorendePraksis: {
     title: "Myndiggørende Praksis",
     description: `Bevægelsen fra transaktionsmodel til samarbejdsmodel, hvor borgere ikke
 ses som modtagere af ydelser, men som samarbejdspartnere i at finde løsninger.`,
