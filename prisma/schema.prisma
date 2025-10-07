@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Organisation model
+model Organisation {
+  id          String   @id @default(uuid())
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  measurements Measurement[]
+}
+
+// Measurement/Survey model
+model Measurement {
+  id              String   @id @default(uuid())
+  organisationId  String
+  measurementDate DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  // De tre hoveddimensioner
+  relationelKapacitet      RelationelKapacitet?
+  psykologiskTryghed       PsykologiskTryghed?
+  relationelLedelse        RelationelLedelse?
+}
+
+// Relationel Kapacitet (7 dimensioner fra relationel koordinering)
+model RelationelKapacitet {
+  id              String   @id @default(uuid())
+  measurementId   String   @unique
+
+  // De 7 dimensioner af relationel koordinering (score 1-10)
+  faellesMaal                     Float  // Shared goals
+  faellesViden                    Float  // Shared knowledge
+  gensdigRespekt                  Float  // Mutual respect
+  problemloesendeKommunikation    Float  // Problem-solving communication
+  hyppigKommunikation             Float  // Frequent communication
+  rettidigKommunikation           Float  // Timely communication
+  praecisKommunikation            Float  // Precise communication
+
+  // Overall score (gennemsnit)
+  overallScore    Float
+
+  measurement Measurement @relation(fields: [measurementId], references: [id], onDelete: Cascade)
+}
+
+// Psykologisk Tryghed
+model PsykologiskTryghed {
+  id              String   @id @default(uuid())
+  measurementId   String   @unique
+
+  // Forskellige aspekter af psykologisk tryghed (score 1-10)
+  tryghedVedAtTaleAabent          Float  // Safety to speak openly
+  tryghedVedAtStilleSpoergsmaal   Float  // Safety to ask questions
+  tryghedVedAtLaveFejl            Float  // Safety to make mistakes
+  tryghedVedAtVaereUenig          Float  // Safety to disagree
+  tryghedVedAtDeleIdeer           Float  // Safety to share ideas
+
+  // Overall score (gennemsnit)
+  overallScore    Float
+
+  measurement Measurement @relation(fields: [measurementId], references: [id], onDelete: Cascade)
+}
+
+// Relationel Ledelse
+model RelationelLedelse {
+  id              String   @id @default(uuid())
+  measurementId   String   @unique
+
+  // Forskellige aspekter af relationel ledelse (score 1-10)
+  lederensStotte                  Float  // Leader support
+  lederensAabenhed                Float  // Leader openness
+  lederensFaciliteringAfSamarbejde Float  // Leader facilitation of collaboration
+  lederensTillid                  Float  // Trust in leader
+  lederensEvneTilAtSkabeFaellesskab Float  // Leader's ability to create community
+
+  // Overall score (gennemsnit)
+  overallScore    Float
+
+  measurement Measurement @relation(fields: [measurementId], references: [id], onDelete: Cascade)
+}
